@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionAI | Image Analysis Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eef1f6;
+            --card: #fff;
+            --ink: #14202e;
+            --mute: #6b7788;
+            --line: #e3e8ef;
+            --acc: #2f5bea;
+            --acc2: #e8eefe;
+            --amber: #f2a900;
+            --ok: #16915a;
+            --err: #c93a2f;
+            --side: #101a2b
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        aside {
+            width: 236px;
+            background: var(--side);
+            color: #c5d0e0;
+            padding: 26px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            padding: 0 10px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .logo i {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-size: 15px
+        }
+
+        .logo b {
+            color: #8fb0ff
+        }
+
+        .nav {
+            background: none;
+            border: 0;
+            color: inherit;
+            text-align: left;
+            font: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 11px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .nav:hover {
+            background: #1a2740
+        }
+
+        .nav.on {
+            background: var(--acc);
+            color: #fff
+        }
+
+        .side-note {
+            margin-top: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #7f8da3;
+            padding: 12px;
+            border-top: 1px solid #213150
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 36px 20px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap
+        }
+
+        .top h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        .top p {
+            color: var(--mute);
+            margin-top: 4px;
+            font-size: 14px
+        }
+
+        .pill {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--ok)
+        }
+
+        .view {
+            display: none
+        }
+
+        .view.on {
+            display: block
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 20px
+        }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px
+        }
+
+        .drop {
+            border: 2px dashed #b9c6ea;
+            border-radius: 14px;
+            padding: 36px 20px;
+            text-align: center;
+            background: #f7f9ff;
+            transition: .15s
+        }
+
+        .drop.over {
+            background: var(--acc2);
+            border-color: var(--acc)
+        }
+
+        .drop h2 {
+            font-size: 19px;
+            margin-bottom: 6px
+        }
+
+        .drop p {
+            color: var(--mute);
+            font-size: 14px;
+            margin-bottom: 16px
+        }
+
+        input[type=file] {
+            display: none
+        }
+
+        .btn {
+            background: var(--acc);
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            background: #2348c4
+        }
+
+        .btn:disabled {
+            background: #a7b6ee;
+            cursor: not-allowed
+        }
+
+        .btn.ghost {
+            background: var(--acc2);
+            color: var(--acc)
+        }
+
+        .btn.ghost:hover {
+            background: #d8e3fd
+        }
+
+        .picked {
+            display: none;
+            gap: 16px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 18px;
+            flex-wrap: wrap
+        }
+
+        .picked img {
+            height: 90px;
+            border-radius: 10px;
+            border: 1px solid var(--line)
+        }
+
+        .picked span {
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .steps {
+            display: none;
+            margin-top: 20px;
+            gap: 8px
+        }
+
+        .step {
+            flex: 1;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--mute)
+        }
+
+        .step::before {
+            content: "";
+            display: block;
+            height: 5px;
+            border-radius: 9px;
+            background: var(--line);
+            margin-bottom: 7px
+        }
+
+        .step.done {
+            color: var(--ok)
+        }
+
+        .step.done::before {
+            background: var(--ok)
+        }
+
+        .step.act {
+            color: var(--acc)
+        }
+
+        .step.act::before {
+            background: linear-gradient(90deg, var(--acc), #9db5ff, var(--acc));
+            background-size: 200% 100%;
+            animation: slide 1.2s linear infinite
+        }
+
+        @keyframes slide {
+            to {
+                background-position: -200% 0
+            }
+        }
+
+        .msg {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500
+        }
+
+        .msg.info {
+            background: var(--acc2);
+            color: var(--acc)
+        }
+
+        .msg.ok {
+            background: #e4f6ec;
+            color: var(--ok)
+        }
+
+        .msg.err {
+            background: #fdeceb;
+            color: var(--err)
+        }
+
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px
+        }
+
+        .tile {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px 20px
+        }
+
+        .tile small {
+            color: var(--mute);
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        .tile b {
+            display: block;
+            font-size: 34px;
+            font-weight: 800;
+            margin: 4px 0 0;
+            letter-spacing: -.02em
+        }
+
+        .tile em {
+            font-style: normal;
+            font-size: 12px;
+            color: var(--mute)
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: minmax(260px, 380px) 1fr;
+            gap: 20px;
+            align-items: start
+        }
+
+        .imgbox {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0
+        }
+
+        .imgbox img {
+            max-width: 100%;
+            border-radius: 12px;
+            display: block
+        }
+
+        .fbox {
+            position: absolute;
+            border: 2px solid var(--amber);
+            border-radius: 6px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .25)
+        }
+
+        .fbox span {
+            position: absolute;
+            top: -22px;
+            left: -2px;
+            background: var(--amber);
+            color: #1b1500;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            padding: 4px 7px;
+            border-radius: 5px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .tab {
+            background: none;
+            border: 0;
+            font: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--mute);
+            padding: 10px 14px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px
+        }
+
+        .tab.on {
+            color: var(--acc);
+            border-color: var(--acc)
+        }
+
+        .pane {
+            display: none
+        }
+
+        .pane.on {
+            display: block
+        }
+
+        .lbl {
+            padding: 8px 0
+        }
+
+        .lbl div {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600
+        }
+
+        .lbl div span {
+            color: var(--mute);
+            font-weight: 500
+        }
+
+        .bar {
+            height: 7px;
+            background: #e8ecf3;
+            border-radius: 9px;
+            margin-top: 6px;
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--acc);
+            border-radius: 9px
+        }
+
+        .bar.em i {
+            background: #7a8cc9
+        }
+
+        .bar.em.top i {
+            background: var(--amber)
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f4f6fa;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px;
+            max-height: 320px;
+            overflow-y: auto;
+            font: 14px/1.6 inherit
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .chip {
+            background: var(--acc2);
+            color: var(--acc);
+            border-radius: 99px;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .chip.no {
+            background: #f0f2f6;
+            color: var(--mute)
+        }
+
+        .chip.yes {
+            background: #e4f6ec;
+            color: var(--ok)
+        }
+
+        .face {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px
+        }
+
+        .face h4 {
+            font-size: 15px;
+            margin-bottom: 4px
+        }
+
+        .age {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        .age small {
+            font-size: 13px;
+            color: var(--mute);
+            font-weight: 600
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--mute);
+            margin-top: 10px
+        }
+
+        .hist {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 14px
+        }
+
+        .h-item {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--card);
+            transition: .15s
+        }
+
+        .h-item:hover {
+            border-color: var(--acc);
+            transform: translateY(-2px)
+        }
+
+        .h-item img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            display: block;
+            background: #dde3ee
+        }
+
+        .h-item div {
+            padding: 12px 14px;
+            font-size: 13px
+        }
+
+        .h-item b {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .h-item span {
+            color: var(--mute)
+        }
+
+        .empty {
+            color: var(--mute);
+            font-size: 14px;
+            padding: 10px 0
+        }
+
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: stretch
+        }
+
+        .node {
+            flex: 1 1 150px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            background: #f9fafd;
+            position: relative
+        }
+
+        .node h4 {
+            font-size: 14px;
+            margin-bottom: 6px
+        }
+
+        .node p {
+            font-size: 12.5px;
+            color: var(--mute);
+            line-height: 1.5
+        }
+
+        .node .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--acc);
+            background: var(--acc2);
+            border-radius: 6px;
+            padding: 3px 8px;
+            margin-bottom: 10px
+        }
+
+        .arrow {
+            align-self: center;
+            color: #9aa6bb;
+            font-size: 20px
+        }
+
+        .three {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px
+        }
+
+        footer {
+            text-align: center;
+            color: var(--mute);
+            font-size: 12px;
+            padding: 22px 0 6px
+        }
+
+        @media(max-width:900px) {
+            body {
+                flex-direction: column
+            }
+
+            aside {
+                width: 100%;
+                height: auto;
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 12px;
+                gap: 4px
+            }
+
+            .logo {
+                padding: 0 10px 0 4px
+            }
+
+            .side-note {
+                display: none
+            }
+
+            .nav {
+                padding: 9px 12px
+            }
+
+            main {
+                padding: 20px 16px
+            }
+
+            .tiles,
+            .split,
+            .three {
+                grid-template-columns: 1fr
+            }
+
+            .arrow {
+                display: none
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="logo"><i>👁</i><span>Vision<b>AI</b></span></div>
+        <button class="nav on" data-v="analyze">⬆ Analyze Image</button>
+        <button class="nav" data-v="history">🕘 Recent Activity</button>
+        <button class="nav" data-v="arch">🧩 Architecture</button>
+        <div class="side-note">Serverless Image Analysis<br>B.Tech CSE · GLA University<br>Group G313 · 2025–26</div>
+    </aside>
+
+    <main>
+        <div class="top">
+            <div>
+                <h1 id="title">Analyze an image</h1>
+                <p id="sub">Detect objects, read text and analyze faces with AWS AI services.</p>
+            </div>
+            <div class="pill"><span class="dot"></span>AWS · ap-south-1 (Mumbai)</div>
+        </div>
+
+        <!-- ANALYZE -->
+        <section class="view on" id="v-analyze">
+            <div class="card">
+                <div class="drop" id="drop">
+                    <h2>Drop an image here</h2>
+                    <p>JPG, JPEG or PNG · maximum 5 MB · use only images you have permission to upload</p>
+                    <label for="imageInput" class="btn ghost" style="display:inline-block">Choose image</label>
+                    <input type="file" id="imageInput" accept="image/jpeg,image/png">
+                    <div class="picked" id="picked"><img id="thumb" alt="Selected image"><span id="fname"></span><button
+                            class="btn" id="goBtn">Analyze image</button></div>
+                </div>
+                <div class="steps" id="steps">
+                    <div class="step" id="s1">Uploading</div>
+                    <div class="step" id="s2">Stored in S3</div>
+                    <div class="step" id="s3">AI analysis</div>
+                    <div class="step" id="s4">Results ready</div>
+                </div>
+                <div class="msg" id="msg"></div>
+            </div>
+
+            <div id="results" style="display:none">
+                <div class="tiles">
+                    <div class="tile"><small>Objects detected</small><b id="nLabels">0</b><em>Amazon Rekognition ·
+                            DetectLabels</em></div>
+                    <div class="tile"><small>Text detections</small><b id="nText">0</b><em>Amazon Rekognition ·
+                            DetectText</em></div>
+                    <div class="tile"><small>Faces found</small><b id="nFaces">0</b><em>Amazon Rekognition ·
+                            DetectFaces</em></div>
+                </div>
+                <div class="split">
+                    <div class="card">
+                        <h3>Analyzed image</h3>
+                        <div class="imgbox" id="imgbox"><img id="resImg" alt="Analyzed image"></div>
+                        <p class="note">Yellow boxes mark detected faces.</p>
+                    </div>
+                    <div class="card">
+                        <div class="tabs">
+                            <button class="tab on" data-t="p1">Objects</button><button class="tab" data-t="p2">Text
+                                (OCR)</button><button class="tab" data-t="p3">Faces</button>
+                        </div>
+                        <div class="pane on" id="p1"></div>
+                        <div class="pane" id="p2">
+                            <pre id="ocr">No text detected in this image.</pre>
+                            <div class="chips" id="ocrChips"></div>
+                            <button class="btn ghost" id="copyBtn">Copy extracted text</button>
+                        </div>
+                        <div class="pane" id="p3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="view" id="v-history">
+            <div class="card">
+                <h3>Recent activity</h3>
+                <div class="hist" id="hist"></div>
+                <div style="margin-top:16px"><button class="btn ghost" id="clearHist">Clear history</button></div>
+                <p class="note">History is stored only in this browser. Click a card to load its results again from
+                    DynamoDB.</p>
+            </div>
+        </section>
+
+        <!-- ARCHITECTURE -->
+        <section class="view" id="v-arch">
+            <div class="card">
+                <h3>How it works</h3>
+                <div class="flow">
+                    <div class="node"><span class="tag">Frontend</span>
+                        <h4>VisionAI website</h4>
+                        <p>HTML, CSS and JavaScript. Sends the image as Base64.</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="node"><span class="tag">Lambda</span>
+                        <h4>Upload function</h4>
+                        <p>Function URL receives the image and saves it to S3.</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="node"><span class="tag">S3</span>
+                        <h4>Private bucket</h4>
+                        <p>Stores files in uploads/. Public access is blocked.</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="node"><span class="tag">Lambda</span>
+                        <h4>Processing function</h4>
+                        <p>Triggered by the S3 ObjectCreated event.</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="node"><span class="tag">AI</span>
+                        <h4>Rekognition</h4>
+                        <p>Runs labels, text and face analysis.</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="node"><span class="tag">Database</span>
+                        <h4>DynamoDB</h4>
+                        <p>Stores results. The website reads them by imageId.</p>
+                    </div>
+                </div>
+                <div class="three">
+                    <div class="node">
+                        <h4>Object detection</h4>
+                        <p>Identifies objects, scenes and concepts with confidence scores.</p>
+                    </div>
+                    <div class="node">
+                        <h4>OCR</h4>
+                        <p>Reads printed and handwritten-style text found in the image.</p>
+                    </div>
+                    <div class="node">
+                        <h4>Face analysis</h4>
+                        <p>Age range, emotions, smile, glasses, eyes and mouth state.</p>
+                    </div>
+                </div>
+                <p class="note">Logs are available in Amazon CloudWatch. All services run serverless, so nothing stays
+                    running when idle.</p>
+            </div>
+        </section>
+
+        <footer>VisionAI · AWS Serverless Image Recognition</footer>
+    </main>
+
+    <script>
+        const API_URL = "https://cdrduatyfbshgya5unex3qr65y0tnxxb.lambda-url.ap-south-1.on.aws/";
+        const $ = id => document.getElementById(id);
+        let file = null, thumbData = "";
+
+        /* ---------- helpers ---------- */
+        function pick(o, ...names) { if (!o || typeof o !== "object") return undefined; for (const n of names) { const k = Object.keys(o).find(x => x.toLowerCase() === n.toLowerCase()); if (k !== undefined && o[k] !== null) return o[k]; } }
+        function flag(v) { if (v && typeof v === "object") v = pick(v, "Value"); if (v === undefined || v === null) return undefined; return v === true || v === "true"; }
+        function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+        function pct(v, d = 1) { return Number(v || 0).toFixed(d) + "%"; }
+        function safeStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+        function safeLoad(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }
+
+        /* ---------- navigation ---------- */
+        const titles = { analyze: ["Analyze an image", "Detect objects, read text and analyze faces with AWS AI services."], history: ["Recent activity", "Images you analyzed earlier in this browser."], arch: ["Architecture", "The serverless pipeline behind VisionAI."] };
+        function go(v) {
+            document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+            document.querySelectorAll(".nav").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+            $("title").textContent = titles[v][0]; $("sub").textContent = titles[v][1]; if (v === "history") renderHistory();
+        }
+        document.querySelectorAll(".nav").forEach(b => b.onclick = () => go(b.dataset.v));
+        document.querySelectorAll(".tab").forEach(b => b.onclick = () => { document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === b)); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.t)); });
+
+        /* ---------- file selection ---------- */
+        function setFile(f) {
+            if (!f) return;
+            if (!["image/jpeg", "image/png"].includes(f.type)) { showMsg("Please choose a JPG or PNG image.", "err"); return; }
+            if (f.size > 5 * 1024 * 1024) { showMsg("Image is larger than 5 MB. Choose a smaller one.", "err"); return; }
+            file = f; $("thumb").src = URL.createObjectURL(f); $("fname").textContent = f.name; $("picked").style.display = "flex";
+            $("msg").style.display = "none"; $("steps").style.display = "none"; $("results").style.display = "none";
+            makeThumb(f);
+        }
+        $("imageInput").onchange = e => setFile(e.target.files[0]);
+        const drop = $("drop");
+        ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+        ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+        drop.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+
+        function makeThumb(f) { const img = new Image(); img.onload = () => { const w = 260, r = w / img.width, c = document.createElement("canvas"); c.width = w; c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); thumbData = c.toDataURL("image/jpeg", .7); }; img.src = URL.createObjectURL(f); }
+        function toBase64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(f); }); }
+
+        /* ---------- status UI ---------- */
+        function showMsg(t, type) { const m = $("msg"); m.style.display = "block"; m.className = "msg " + type; m.textContent = t; }
+        function setStep(n) { ["s1", "s2", "s3", "s4"].forEach((id, i) => { const s = $(id); s.className = "step" + (i + 1 < n ? " done" : i + 1 === n ? " act" : "") + (n > 4 ? " done" : ""); }); }
+
+        /* ---------- upload + poll ---------- */
+        $("goBtn").onclick = async () => {
+            if (!file) return;
+            const btn = $("goBtn"); btn.disabled = true; btn.textContent = "Working...";
+            $("steps").style.display = "flex"; $("results").style.display = "none"; setStep(1); showMsg("Uploading image...", "info");
+            try {
+                const imageBase64 = await toBase64(file);
+                const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fileName: file.name, contentType: file.type, imageBase64 }) });
+                const d = await r.json();
+                if (!r.ok || !d.imageId) throw new Error(d.error || "Upload failed.");
+                setStep(3); showMsg("Image stored. AI analysis is running...", "info");
+                const data = await poll(d.imageId);
+                setStep(5); showMsg("Analysis complete.", "ok");
+                render(data, thumbData || $("thumb").src);
+                saveHistory(d.imageId, file.name, data);
+            } catch (e) { showMsg("Error: " + e.message + " Check your connection and try again.", "err"); $("steps").style.display = "none"; }
+            finally { btn.disabled = false; btn.textContent = "Analyze image"; }
+        };
+
+        async function poll(id) {
+            for (let i = 0; i < 60; i++) {
+                await new Promise(r => setTimeout(r, 2000));
+                const r = await fetch(API_URL + "?action=getStatus&imageId=" + encodeURIComponent(id));
+                const d = await r.json(); console.log("API RESPONSE:", d);
+                if (d.status === "COMPLETED") return d;
+                if (d.status === "FAILED") throw new Error(d.error || "Processing failed.");
+                showMsg("AI is processing your image... (" + (i + 1) + "/60)", "info");
+            }
+            throw new Error("Processing took too long.");
+        }
+
+        /* ---------- render results ---------- */
+        function render(data, src) {
+            $("results").style.display = "block";
+            const labels = data.labels || [], faces = data.faces || [], dets = data.textDetections || [];
+            $("nLabels").textContent = labels.length;
+            $("nFaces").textContent = faces.length;
+            $("nText").textContent = data.totalTextDetections ?? dets.length;
+            const box = $("imgbox"); box.querySelectorAll(".fbox").forEach(n => n.remove()); $("resImg").src = src;
+
+            // objects
+            const p1 = $("p1"); p1.replaceChildren();
+            if (!labels.length) p1.append(el("p", "empty", "No objects detected."));
+            labels.forEach(l => {
+                const name = typeof l === "string" ? l : (pick(l, "Name") || "Unknown"), c = Number(pick(l, "Confidence") || 0);
+                const row = el("div", "lbl"), h = el("div"); h.append(el("strong", "", name), el("span", "", pct(c, 2)));
+                const b = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, c) + "%"; b.append(i); row.append(h, b); p1.append(row);
+            });
+
+            // ocr
+            $("ocr").textContent = data.extractedText || "No text detected in this image.";
+            const chips = $("ocrChips"); chips.replaceChildren();
+            dets.filter(d => (pick(d, "type", "detectionType") || "LINE") === "LINE").slice(0, 12).forEach(d => {
+                const t = pick(d, "text", "detectedText"); if (t) chips.append(el("span", "chip", t + (pick(d, "confidence") ? " · " + pct(pick(d, "confidence"), 0) : "")));
+            });
+
+            // faces
+            const p3 = $("p3"); p3.replaceChildren();
+            if (!faces.length) p3.append(el("p", "empty", "No faces detected."));
+            faces.forEach((f, i) => {
+                const n = pick(f, "faceNumber") || i + 1, card = el("div", "face");
+                card.append(el("h4", "", "Face " + n));
+                const ar = pick(f, "ageRange");
+                if (ar) { const a = el("div", "age", (pick(ar, "Low") ?? "?") + "–" + (pick(ar, "High") ?? "?") + " "); a.append(el("small", "", "years (estimated)")); card.append(a); }
+                const cf = el("div", "chips");
+                cf.append(el("span", "chip", "Confidence " + pct(pick(f, "confidence"), 1)));
+                [["Smile", "smile"], ["Eyeglasses", "eyeglasses"], ["Sunglasses", "sunglasses"], ["Eyes open", "eyesOpen"], ["Mouth open", "mouthOpen"]].forEach(([t, k]) => {
+                    const v = flag(pick(f, k)); if (v === undefined) return; cf.append(el("span", "chip " + (v ? "yes" : "no"), t + ": " + (v ? "Yes" : "No")));
+                });
+                card.append(cf);
+                const em = pick(f, "emotions");
+                if (Array.isArray(em) && em.length) {
+                    const s = [...em].sort((a, b) => Number(pick(b, "Confidence") || 0) - Number(pick(a, "Confidence") || 0)).slice(0, 4);
+                    s.forEach((e, j) => {
+                        const c = Number(pick(e, "Confidence") || 0), row = el("div", "lbl"), h = el("div");
+                        h.append(el("strong", "", String(pick(e, "Type") || "Unknown").toLowerCase().replace(/^./, x => x.toUpperCase())), el("span", "", pct(c, 1)));
+                        const b = el("div", "bar em" + (j === 0 ? " top" : "")), bi = el("i"); bi.style.width = Math.min(100, c) + "%"; b.append(bi); row.append(h, b); card.append(row);
+                    });
+                }
+                p3.append(card);
+                const bb = pick(f, "boundingBox");
+                if (bb) {
+                    const d = el("div", "fbox"); d.style.left = Number(pick(bb, "Left") || 0) * 100 + "%"; d.style.top = Number(pick(bb, "Top") || 0) * 100 + "%";
+                    d.style.width = Number(pick(bb, "Width") || 0) * 100 + "%"; d.style.height = Number(pick(bb, "Height") || 0) * 100 + "%"; d.append(el("span", "", "Face " + n)); box.append(d);
+                }
+            });
+            if (faces.length) p3.append(el("p", "note", "Age and emotion values are approximate AI estimates, not verified facts."));
+        }
+
+        /* ---------- copy ---------- */
+        $("copyBtn").onclick = async () => {
+            const t = $("ocr").textContent, b = $("copyBtn");
+            if (!t || t.startsWith("No text detected")) { b.textContent = "Nothing to copy"; setTimeout(() => b.textContent = "Copy extracted text", 1500); return; }
+            try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch (e) { b.textContent = "Copy failed"; }
+            setTimeout(() => b.textContent = "Copy extracted text", 1500);
+        };
+
+        /* ---------- history ---------- */
+        function saveHistory(id, name, data) {
+            const h = safeLoad("visionai_history").filter(x => x.id !== id);
+            h.unshift({ id, name, time: Date.now(), thumb: thumbData, l: (data.labels || []).length, f: (data.faces || []).length, t: data.totalTextDetections ?? (data.textDetections || []).length });
+            safeStore("visionai_history", h.slice(0, 12));
+        }
+        function renderHistory() {
+            const box = $("hist"), h = safeLoad("visionai_history"); box.replaceChildren();
+            if (!h.length) { box.append(el("p", "empty", "No analyses yet. Upload an image to get started.")); return; }
+            h.forEach(x => {
+                const c = el("div", "h-item"); const im = el("img"); im.src = x.thumb || ""; im.alt = x.name;
+                const d = el("div"); d.append(el("b", "", x.name), el("span", "", x.l + " objects · " + x.t + " text · " + x.f + " faces"), el("br"), el("span", "", new Date(x.time).toLocaleString()));
+                c.append(im, d);
+                c.onclick = async () => {
+                    go("analyze"); $("steps").style.display = "none"; showMsg("Loading saved results...", "info");
+                    try {
+                        const r = await fetch(API_URL + "?action=getStatus&imageId=" + encodeURIComponent(x.id)); const data = await r.json();
+                        if (data.status !== "COMPLETED") throw new Error("Results not available."); showMsg("Loaded results for " + x.name, "ok"); render(data, x.thumb);
+                    }
+                    catch (e) { showMsg("Could not load results: " + e.message, "err"); }
+                };
+                box.append(c);
+            });
+        }
+        $("clearHist").onclick = () => { safeStore("visionai_history", []); renderHistory(); };
+    </script>
+</body>
+
+</html>
